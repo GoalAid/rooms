@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,7 +24,7 @@
       width: 100%;
       max-width: 900px;
       padding: 40px 24px;
-      text-align: center;     
+      text-align: center;
     }
 
     h1 {
@@ -54,7 +54,6 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-     margin-bottom: 20px;
     }
 
     .actions {
@@ -80,10 +79,188 @@
       background: #fff;
       color: #3659c9;
     }
+
+    .chat-launcher {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 10;
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 999px;
+      background: #3659c9;
+      color: #fff;
+      box-shadow: 0 6px 20px rgb(30 45 75 / 24%);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-panel {
+      position: fixed;
+      right: 24px;
+      bottom: 88px;
+      z-index: 10;
+      width: min(380px, calc(100vw - 32px));
+      padding: 22px;
+      border: 1px solid #e4e7ec;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 12px 36px rgb(30 45 75 / 18%);
+      text-align: left;
+    }
+
+    .chat-panel[hidden] {
+      display: none;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .chat-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .chat-close {
+      padding: 4px 8px;
+      border: 0;
+      background: transparent;
+      color: #667085;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .chat-help {
+      margin: 0 0 18px;
+      color: #667085;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+     
+    .chat-panel label {
+      display: block;
+      margin: 14px 0 6px;
+      font-weight: 700;
+    }
+
+    .chat-panel textarea,
+    .chat-panel input[type="file"] {
+      width: 100%;
+      font: inherit;
+    }
+
+    .chat-panel textarea {
+      min-height: 110px;
+      padding: 10px;
+      border: 1px solid #cfd4dc;
+      border-radius: 8px;
+      resize: vertical;
+    }
+
+    .chat-panel input[type="file"] {
+      padding: 8px 0;
+      color: #475467;
+      font-size: 0.9rem;
+    }
+
+    .file-help {
+      margin: 4px 0 0;
+      color: #667085;
+      font-size: 0.85rem;
+    }
+
+    .chat-submit {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #3659c9;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-submit:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .chat-status {
+      min-height: 1.4em;
+      margin: 12px 0 0;
+      color: #475467;
+      font-size: 0.9rem;
+    }
+
+    .chat-status.error {
+      color: #b42318;
+    }
+
+    @media (max-width: 480px) {
+      .chat-launcher {
+        right: 16px;
+        bottom: 16px;
+      }
+
+      .chat-panel {
+        right: 16px;
+        bottom: 78px;
+      }
+    }
+
+    .chat-conversation {
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0 0 16px;
+}
+
+.chat-entry {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f2f4f7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-entry.reply {
+  background: #eef4ff;
+}
+
+.chat-entry strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+}
+
+.site-notice {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(900px, calc(100% - 32px));
+  margin: 0;
+  text-align: center;
+  font-size: 1.125rem;
+}
+
+.site-notice strong {
+  color: #b42318;
+}
   </style>
 </head>
 <body>
   <main>
+   <p id="siteNotice" class="site-notice" aria-live="polite"></p>
     <h1>客房管理，轻松“掌”握</h1>
     <p class="intro">
       一部手机，让客房管理变得如此简单！
@@ -107,7 +284,203 @@
       <a class="button secondary" href="/login.html">Log in</a>
     </div>
   </main>
-<script type="text/javascript" async="async" defer="defer" data-cfasync="false" referrerpolicy="origin" src="https://mylivechat.com/chatinline.aspx?hccid=88905529">
+
+  <button
+    class="chat-launcher"
+    id="chatLauncher"
+    type="button"
+    aria-expanded="false"
+    aria-controls="chatPanel"
+  >
+    留言
+  </button>
+
+  <section class="chat-panel" id="chatPanel" aria-labelledby="chatTitle" hidden>
+    <div class="chat-header">
+      <h2 id="chatTitle">给我们留言</h2>
+      <button class="chat-close" id="chatClose" type="button" aria-label="关闭">×</button>
+    </div>
+
+    <p class="chat-help">可以填写留言、添加一个文件，或两者都提供。</p>
+
+<div
+  id="chatConversation"
+  class="chat-conversation"
+  aria-live="polite"
+  aria-label="Message conversation"
+></div>
+
+    <form id="chatForm">
+      <label for="message">留言</label>
+      <textarea
+        id="message"
+        name="message"
+        maxlength="5000"
+        placeholder="请输入您的留言"
+      ></textarea>
+
+      <label for="attachment">添加文件（可选）</label>
+      <input
+        id="attachment"
+        name="attachment"
+        type="file"
+        accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.txt"
+      />
+      
+      <button class="chat-submit" id="chatSubmit" type="submit">发送</button>
+      <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <script>
+    const launcher = document.getElementById("chatLauncher");
+    const panel = document.getElementById("chatPanel");
+    const closeButton = document.getElementById("chatClose");
+    const form = document.getElementById("chatForm");
+    const messageInput = document.getElementById("message");
+    const attachmentInput = document.getElementById("attachment");
+    const submitButton = document.getElementById("chatSubmit");
+    const status = document.getElementById("chatStatus");
+    const maxFileSize = 2 * 1024 * 1024;
+
+const conversation = document.getElementById("chatConversation");
+let replyPollTimer = null;
+
+    function setPanelOpen(isOpen) {
+      panel.hidden = !isOpen;
+      launcher.setAttribute("aria-expanded", String(isOpen));
+
+      if (isOpen) {
+        messageInput.focus();
+        startReplyPolling();
+      } else {
+        clearInterval(replyPollTimer);
+        launcher.focus();
+      }
+    }
+
+    launcher.addEventListener("click", () => {
+      setPanelOpen(panel.hidden);
+    });
+
+    closeButton.addEventListener("click", () => {
+      setPanelOpen(false);
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const message = messageInput.value.trim();
+      const file = attachmentInput.files[0];
+
+      status.textContent = "";
+      status.classList.remove("error");
+
+      if (!message && !file) {
+        status.textContent = "请填写留言或添加文件。";
+        status.classList.add("error");
+        return;
+      }
+
+      if (file && file.size > maxFileSize) {
+        status.textContent = "文件不能超过 2 MB。";
+        status.classList.add("error");
+        return;
+      }
+
+      const formData = new FormData(form);
+
+      submitButton.disabled = true;
+      submitButton.textContent = "发送中…";
+
+      try {
+        const response = await fetch("/api/messages", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error("Message submission failed");
+        }
+
+        form.reset();
+        status.textContent = "留言已发送，谢谢！";
+       await refreshConversation();
+      } catch (error) {
+        status.textContent = "发送失败，请稍后重试。";
+        status.classList.add("error");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "发送";
+      }
+    });
+
+  function renderConversation(messages) {
+  conversation.replaceChildren();
+
+  for (const item of messages) {
+    if (!item.admin_reply?.trim()) continue;
+
+    const replyEntry = document.createElement("div");
+    replyEntry.className = "chat-entry reply";
+
+    const replyLabel = document.createElement("strong");
+    replyLabel.textContent = "回复:";
+    replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
+     conversation.append(replyEntry);
+    }
+  }
+
+async function refreshConversation() {
+  try {
+    const response = await fetch("/api/messages/mine", {
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+    renderConversation(data.messages || []);
+  } catch (error) {
+    console.error("Could not load message replies:", error);
+  }
+}
+
+function startReplyPolling() {
+  clearInterval(replyPollTimer);
+  refreshConversation();
+  replyPollTimer = setInterval(refreshConversation, 20000);
+}
+
+  function setNotice(message = "") {
+    const notice = document.getElementById("siteNotice");
+    if (!notice) return;
+
+    notice.replaceChildren();
+
+    const text = typeof message === "string" ? message.trim() : "";
+    if (!text) return;
+
+    const label = document.createElement("strong");
+    label.textContent = "通知: ";
+    notice.append(label, document.createTextNode(text));
+  }
+
+async function refreshNotice() {
+    try {
+      const response = await fetch("/api/notice", { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load notice.");
+
+      const data = await response.json();
+      setNotice(data.message);
+    } catch (error) {
+      console.error("Could not load notice:", error);
+      setNotice("");
+    }
+  }
+
+  refreshNotice();
 </script>
 </body>
 </html>
