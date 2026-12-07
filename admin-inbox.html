@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visitor messages</title>
+  <style>
+    body {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 16px;
+      color: #172033;
+      font: 16px/1.5 Arial, sans-serif;
+    }
+
+    h1 { margin-bottom: 8px; }
+
+    .note, #status { color: #667085; }
+
+    .message {
+      margin: 18px 0;
+      padding: 18px;
+      border: 1px solid #e4e7ec;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .date {
+      color: #667085;
+      font-size: 0.9rem;
+    }
+
+    .body {
+      white-space: pre-wrap;
+    }
+
+    a { color: #3659c9; }
+
+    .attachment-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  margin: 12px 0;
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+}
+
+.delete-button {
+  margin-top: 16px;
+  padding: 8px 12px;
+  border: 1px solid #b42318;
+  border-radius: 6px;
+  background: #fff;
+  color: #b42318;
+  font: inherit;
+  cursor: pointer;
+}
+
+  .reply-box {
+  width: 100%;
+  min-height: 90px;
+  margin-top: 16px;
+  padding: 10px;
+  font: inherit;
+}
+
+.reply-button {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #3659c9;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reply-status {
+  color: #667085;
+}
+
+.admin-reply {
+  padding: 10px;
+  border-radius: 8px;
+  background: #eef4ff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+  </style>
+</head>
+<body>
+  <h1>Visitor messages</h1>
+  <p class="note">Showing the newest 100 submissions.</p>
+  <p id="status" role="status">Loading…</p>
+  <div id="messages"></div>
+
+  <script>
+    const status = document.getElementById("status");
+    const container = document.getElementById("messages");
+
+    async function loadMessages() {
+      try {
+        const response = await fetch("/api/admin/messages");
+
+        if (!response.ok) {
+          throw new Error("Could not load the inbox.");
+        }
+
+        const data = await response.json();
+        container.replaceChildren();
+
+        if (!data.messages.length) {
+          status.textContent = "No messages yet.";
+          return;
+        }
+
+        status.textContent = "";
+
+        for (const item of data.messages) {
+  const article = document.createElement("article");
+  article.className = "message";
+
+  const date = document.createElement("div");
+  date.className = "date";
+  date.textContent = new Date(item.created_at).toLocaleString();
+
+  const message = document.createElement("p");
+  message.className = "body";
+  message.textContent = item.message || "(File attachment only)";
+
+  article.append(date, message);
+
+  if (item.attachment_name) {
+    const fileName = document.createElement("p");
+    fileName.textContent = `Attachment: ${item.attachment_name}`;
+    article.append(fileName);
+
+    if (/\.(jpe?g|png)$/i.test(item.attachment_name)) {
+      const image = document.createElement("img");
+      image.className = "attachment-preview";
+      image.src =
+        `/api/admin/messages/${encodeURIComponent(item.id)}/preview`;
+      image.alt = `Preview of ${item.attachment_name}`;
+      image.onerror = () => {
+        image.replaceWith(document.createTextNode(
+          "Image preview unavailable. The file may be missing or invalid."
+        ));
+      };
+      article.append(image);
+    }
+ 
+    const download = document.createElement("a");
+    download.href =
+      `/api/admin/messages/${encodeURIComponent(item.id)}/attachment`;
+    download.textContent = "Download attachment";
+    article.append(download);
+  }
+
+   if (item.admin_reply) {
+  const savedReply = document.createElement("p");
+  savedReply.className = "admin-reply";
+  savedReply.textContent = `Your reply: ${item.admin_reply}`;
+  article.append(savedReply);
+}
+
+const replyInput = document.createElement("textarea");
+replyInput.className = "reply-box";
+replyInput.maxLength = 5000;
+replyInput.placeholder = "Write a reply to this visitor";
+replyInput.value = item.admin_reply || "";
+replyInput.setAttribute("aria-label", "Reply to this message");
+
+const replyButton = document.createElement("button");
+replyButton.className = "reply-button";
+replyButton.type = "button";
+replyButton.textContent = item.admin_reply ? "Update reply" : "Send reply";
+
+const replyStatus = document.createElement("p");
+replyStatus.className = "reply-status";
+replyStatus.setAttribute("role", "status");
+
+replyButton.addEventListener("click", async () => {
+  const reply = replyInput.value.trim();
+
+  if (!reply) {
+    replyStatus.textContent = "Enter a reply first.";
+    return;
+  }
+
+  replyButton.disabled = true;
+  replyStatus.textContent = "Saving…";
+
+  try {
+    const response = await fetch(
+      `/api/admin/messages/${encodeURIComponent(item.id)}/reply`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reply }),
+      }
+    );
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || "Could not save the reply.");
+    }
+
+    replyStatus.textContent = "Reply saved.";
+    replyButton.textContent = "Update reply";
+
+    // Update the visible saved reply without inserting HTML from user input.
+    let savedReply = article.querySelector(".admin-reply");
+    if (!savedReply) {
+      savedReply = document.createElement("p");
+      savedReply.className = "admin-reply";
+      article.insertBefore(savedReply, replyInput);
+    }
+    savedReply.textContent = `Your reply: ${reply}`;
+  } catch (error) {
+    replyStatus.textContent = error.message;
+  } finally {
+    replyButton.disabled = false;
+  }
+});
+
+article.append(replyInput, replyButton, replyStatus);
+
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "delete-button";
+  deleteButton.type = "button";
+  deleteButton.textContent = "Delete message";
+  deleteButton.addEventListener("click", async () => {
+    if (!confirm("Permanently delete this message and its attachment?")) {
+      return;
+    }
+
+    deleteButton.disabled = true;
+
+    try {
+      const response = await fetch(
+        `/api/admin/messages/${encodeURIComponent(item.id)}`,
+        { method: "DELETE" }
+      );
+
+      if (!response.ok) {
+        throw new Error("Could not delete the message.");
+      }
+
+      article.remove();
+
+      if (!container.querySelector(".message")) {
+        status.textContent = "No messages yet.";
+      }
+    } catch (error) {
+      alert(error.message);
+      deleteButton.disabled = false;
+    }
+  });
+
+  article.append(deleteButton);
+
+  if (item.visitor_hash) {
+  const blockButton = document.createElement("button");
+  blockButton.type = "button";
+  blockButton.textContent = "Block this browser";
+
+  blockButton.addEventListener("click", async () => {
+    if (!confirm("Block future submissions from this browser?")) return;
+
+    blockButton.disabled = true;
+
+    try {
+      const response = await fetch(
+        `/api/admin/visitors/${encodeURIComponent(item.visitor_hash)}/block`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "Unacceptable submission" }),
+        }
+      );
+
+      if (!response.ok) throw new Error("Could not block this browser.");
+      blockButton.textContent = "Browser blocked";
+    } catch (error) {
+      alert(error.message);
+      blockButton.disabled = false;
+    }
+  });
+
+  article.append(blockButton);
+     }
+  container.append(article);
+     }
+   } catch (error) {
+      status.textContent = error.message || "Could not load the inbox.";
+    }
+  }
+    loadMessages();
+  </script>
+</body>
+</html>
