@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit notice</title>
+  <style>
+    body { 
+      max-width: 640px; 
+      margin: 40px auto; 
+      padding: 0 16px; 
+      font: 18px Arial, sans-serif; 
+      color: #172033; 
+    }
+
+    textarea { 
+      width: 100%; 
+      min-height: 160px; 
+      padding: 10px; 
+      font: inherit; 
+      font-size: 1.2rem;
+      box-sizing: border-box; 
+    }
+
+    button { 
+     margin-top: 8px;
+     padding: 8px 12px;
+     border: 0;
+     border-radius: 6px;
+     background: #3659c9;
+     color: white;
+     font: inherit;
+     cursor: pointer;
+     }
+
+    #status { 
+        min-height: 1.4em; 
+     }
+
+    p { color: #667085; }
+  </style>
+</head>
+<body>
+  <h1>Edit notice</h1>
+  <p>Leave the box empty and submit to clear the notice.</p>
+
+  <form id="noticeForm">
+    <textarea id="message" maxlength="2000"></textarea>
+    <button id="submitButton" type="submit">Save notice</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+
+  <script>
+    const messageField = document.getElementById("message");
+    const status = document.getElementById("status");
+    const submitButton = document.getElementById("submitButton");
+
+    async function loadNotice() {
+      try {
+        const response = await fetch("/api/notice", { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load the current notice.");
+        const data = await response.json();
+        messageField.value = data.message || "";
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    document.getElementById("noticeForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submitButton.disabled = true;
+      status.textContent = "Saving…";
+
+      try {
+        const response = await fetch("/api/admin/notice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: messageField.value })
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not save the notice.");
+
+        status.textContent = messageField.value.trim()
+          ? "Notice saved."
+          : "Notice cleared.";
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    loadNotice();
+  </script>
+</body>
+</html>
