@@ -1,4 +1,4 @@
-const CACHE_NAME = "hotel-app-v1";
+const CACHE_NAME = "hotel-app-cn";
 const APP_FILES = [
   "/rooms.html",
   "/manifest.json",
