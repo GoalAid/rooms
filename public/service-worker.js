@@ -1,7 +1,6 @@
 const CACHE_NAME = "hotel-app-cn";
 const APP_FILES = [
-  "/rooms.html",
-  "/manifest.json",
+  "/rooms.html",  
   "/icon-192.png",
   "/icon-512.png"
 ];
