@@ -536,7 +536,7 @@ app.get("/api/messages/mine", visitorIdentity, async (req, res) => {
   res.set("Cache-Control", "no-store");
   
 logVisitorIdentity("GET /api/messages/mine", req);
-  
+console.log("GET /api/messages/mine rows:", result.rowCount);
   try {
     const result = await pool.query(
       `SELECT id, message, attachment_name, admin_reply, created_at
