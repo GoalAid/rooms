@@ -399,7 +399,9 @@ app.post(
     const originalName = file
       ? path.basename(file.originalname).replace(/[\r\n]/g, "").slice(0, 255)
       : null;
-
+    
+logVisitorIdentity("POST /api/messages", req);
+    
     try {
       const savedMessage = await pool.query(
         `INSERT INTO visitor_messages
@@ -502,6 +504,14 @@ function visitorIdentity(req, res, next) {
   next();
 }
 
+function logVisitorIdentity(label, req) {
+  console.log(label, {
+    host: req.get("host"),
+    cookiePresent: Boolean(req.headers.cookie?.includes("visitor_id=")),
+    hashPrefix: req.visitorHash?.slice(0, 8),
+  });
+}
+
 async function rejectBlockedVisitor(req, res, next) {
   try {
     const result = await pool.query(
@@ -524,7 +534,9 @@ async function rejectBlockedVisitor(req, res, next) {
 
 app.get("/api/messages/mine", visitorIdentity, async (req, res) => {
   res.set("Cache-Control", "no-store");
-
+  
+logVisitorIdentity("GET /api/messages/mine", req);
+  
   try {
     const result = await pool.query(
       `SELECT id, message, attachment_name, admin_reply, created_at
