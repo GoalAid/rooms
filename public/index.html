@@ -216,7 +216,7 @@
       }
     }
 
-    .chat-conversation {
+.chat-conversation {
   max-height: 240px;
   overflow-y: auto;
   margin: 0 0 16px;
@@ -256,6 +256,14 @@
 .site-notice strong {
   color: #b42318;
 }
+
+#chatConversation .chat-entry.reply > strong {
+  color: #222;
+}
+
+#chatConversation .chat-entry.reply > .reply-content {
+  color: green; 
+}    
   </style>
 </head>
 <body>
@@ -426,7 +434,12 @@ let replyPollTimer = null;
 
     const replyLabel = document.createElement("strong");
     replyLabel.textContent = "回复:";
-    replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
+   // replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
+    const replyContent = document.createElement("span");
+    replyContent.className = "reply-content";
+    replyContent.textContent = item.admin_reply;
+    
+     replyEntry.append(replyLabel, replyContent);
      conversation.append(replyEntry);
     }
   }
