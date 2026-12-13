@@ -95,7 +95,11 @@
       font-weight: 700;
       cursor: pointer;
     }
-
+    
+ .chat-launcher[hidden] {
+     display: none;
+    }
+    
     .chat-panel {
       position: fixed;
       right: 24px;
@@ -353,7 +357,8 @@
 
 const conversation = document.getElementById("chatConversation");
 let replyPollTimer = null;
-
+let visitorStatusTimer = null;
+    
     function setPanelOpen(isOpen) {
       panel.hidden = !isOpen;
       launcher.setAttribute("aria-expanded", String(isOpen));
@@ -407,6 +412,11 @@ let replyPollTimer = null;
           body: formData
         });
 
+        if (response.status === 403) {
+          hideBlockedChat();
+          return;
+        }
+    
         if (!response.ok) {
           throw new Error("Message submission failed");
         }
@@ -466,6 +476,35 @@ function startReplyPolling() {
   replyPollTimer = setInterval(refreshConversation, 20000);
 }
 
+  function hideBlockedChat() {
+      clearInterval(visitorStatusTimer);
+      clearInterval(replyPollTimer);
+      panel.hidden = true;
+      launcher.hidden = true;
+      launcher.setAttribute("aria-expanded", "false");
+    }
+
+    async function refreshVisitorStatus() {
+      try {
+        const response = await fetch("/api/visitor/status", {
+          cache: "no-store",
+          credentials: "same-origin",
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not check visitor status.");
+        }
+
+        const data = await response.json();
+        if (data.blocked) hideBlockedChat();
+      } catch (error) {
+        console.error("Could not check visitor status:", error);
+      }
+    }
+
+    refreshVisitorStatus();
+    visitorStatusTimer = setInterval(refreshVisitorStatus, 10000);  
+    
   function setNotice(message = "") {
     const notice = document.getElementById("siteNotice");
     if (!notice) return;
