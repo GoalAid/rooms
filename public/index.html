@@ -267,10 +267,82 @@
 
 #chatConversation .chat-entry.reply > .reply-content {
   color: green; 
-}    
+}  
+
+ .site-menu {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: auto;
+      z-index: 30;
+      text-align: left;
+    }
+
+    .site-menu summary {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid #e4e7ec;
+      border-radius: 50%;
+      background: #fff;
+      color: #172033;
+      box-shadow: 0 4px 12px rgb(30 45 75 / 12%);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .site-menu summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .site-menu summary:focus-visible,
+    .site-menu a:focus-visible {
+      outline: 3px solid #8da7ff;
+      outline-offset: 3px;
+    }
+
+    .menu-icon {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .site-menu nav {
+      position: absolute;
+      top: 52px;
+      left: 0;
+      right: auto;
+      min-width: 0;
+      padding: 6px;
+      border: 1px solid #e4e7ec;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgb(30 45 75 / 16%);
+    }
+
+    .site-menu a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: #3659c9;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .site-menu a:hover {
+      background: #f5f7fb;
+    }    
   </style>
 </head>
 <body>
+<details class="site-menu">
+    <summary aria-label="Open site menu">
+      <span class="menu-icon" aria-hidden="true">&#8942;</span>
+    </summary>
+    <nav aria-label="Site menu">
+      <a href="/faq.html">FAQ</a>
+    </nav>
+</details>
   <main>
    <p id="siteNotice" class="site-notice" aria-live="polite"></p>
     <h1>客房管理，轻松“掌”握</h1>
