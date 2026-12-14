@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ | Hotel Management</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      place-items: center;
+      background: #f5f7fb;
+      color: #172033;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: min(100%, 720px);
+      padding: 40px;
+      border: 1px solid #e4e7ec;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 8px 28px rgb(30 45 75 / 10%);
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+    }
+
+    article {
+      padding: 20px;
+      border-radius: 10px;
+      background: #f5f7fb;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+    }
+
+    p {
+      margin: 0;
+      color: #667085;
+      line-height: 1.6;
+    }
+
+    .home-link {
+      display: inline-block;
+      margin-top: 24px;
+      color: #3659c9;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .home-link:focus-visible {
+      outline: 3px solid #8da7ff;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      main {
+        padding: 28px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Frequently Asked Questions</h1>
+    <article>
+      <h2>How do I get started?</h2>
+      <p>Register to start your 7-day free trial and begin managing your hotel rooms in one place.</p>
+    </article>
+    <a class="home-link" href="/">Back to home</a>
+  </main>
+</body>
+</html>
