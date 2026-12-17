@@ -559,8 +559,8 @@ gap: 16px;
   <script> document.addEventListener("DOMContentLoaded", () => {
   const expiry = localStorage.getItem("expiry");
   const expiryTime = expiry ? Date.parse(expiry) : NaN;
-  //const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
-  const THREE_DAYS = 3 * 60 * 1000;
+  const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
+  //const THREE_DAYS = 3 * 60 * 1000;
 
   const REMINDER_DISMISSED_KEY = "expiryReminderDismissed";
 
