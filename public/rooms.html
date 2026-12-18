@@ -834,14 +834,10 @@ document.getElementById("ofsCount").textContent =
 
   const canDelete = selectedRoom && selectedRoom.status !== "使用中";
 
-  //deleteRoomButton.disabled = !canDelete;
   roomActionsButton.disabled = !selectedRoom; 
 
  deleteRoomButton.disabled =
     !selectedRoom || selectedRoom.status === "使用中";
-
-  //revokeRoomButton.disabled =
-    !selectedRoom || selectedRoom.status !== "不可用";
 
   revokeRoomButton.disabled =
   !selectedRoom ||
