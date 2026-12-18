@@ -399,6 +399,52 @@ gap: 16px;
   justify-content: flex-end;
   gap: 1rem;
 }
+
+#import-confirm-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+}
+
+#import-confirm-dialog p {
+  margin: 0 0 1rem;
+}
+
+.import-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+#import-success-toast {
+  position: fixed;
+  z-index: 10;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  margin: 0 auto;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  color: white;
+  background: #17324d;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+
+#import-success-toast.is-visible {
+  animation: import-toast 3s ease-in-out forwards;
+}
+
+@keyframes import-toast {
+  0%, 100% {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  10%, 80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
   </style>
 <script>
     (async() => {
@@ -465,6 +511,17 @@ gap: 16px;
   accept=".json,application/json"
   hidden
 >
+
+<dialog id="import-confirm-dialog">
+  <p>导入数据将覆盖当前房间列表，是否继续？</p>
+  <div class="import-confirm-actions">
+    <button id="cancel-import-button" type="button">Cancel</button>
+    <button id="confirm-import-button" type="button">Import backup</button>
+  </div>
+</dialog>
+
+<p id="backup-status" role="status" aria-live="polite"></p>
+<p id="import-success-toast" role="status" aria-live="polite" hidden></p>
 
   <div class="section-heading">
   <div style="padding-left: 8px;">
@@ -851,7 +908,7 @@ document.getElementById("ofsCount").textContent =
             Number.isNaN(parsedDate.getTime()) ||
             !/^\d{4}-\d{2}-\d{2}$/.test(checkoutDate)
           ) {
-            alert("请输入有效日期 年-月-日，例如：2027-01-01");
+            alert("请输入有效日期 年-月-日  (例如：2027-01-01");
             return;
           }
 
@@ -964,15 +1021,64 @@ document.getElementById("exportBackupButton").addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
-    const backupFileInput = document.getElementById("backupFileInput");
+
+const backupFileInput = document.getElementById("backupFileInput");
+const importDialog = document.getElementById("import-confirm-dialog");
+const backupStatus = document.getElementById("backup-status");
+const confirmImportButton = document.getElementById("confirm-import-button");
+const cancelImportButton = document.getElementById("cancel-import-button");
+//let pendingImportRooms = null;
+const importSuccessToast = document.getElementById("import-success-toast");
+let importSuccessTimer;
 
 document.getElementById("importBackupButton").addEventListener("click", () => {
   backupFileInput.click();
 });
 
+let pendingImportRooms = null;
+
+document.getElementById("cancel-import-button").addEventListener("click", () => {
+  pendingImportRooms = null;
+  importDialog.close();
+});
+
+importDialog.addEventListener("cancel", () => {
+  pendingImportRooms = null; // Escape key
+});
+
+document.getElementById("confirm-import-button").addEventListener("click", () => {
+  if (pendingImportRooms === null) return;
+
+  try {
+    rooms = pendingImportRooms;
+    selectedRoomNumber = null;
+    saveRooms();
+    render();
+    importSuccessToast.textContent = "房间数据成功导入";
+    importSuccessToast.hidden = false;
+    importSuccessToast.classList.remove("is-visible");
+    void importSuccessToast.offsetWidth;
+    importSuccessToast.classList.add("is-visible");
+
+    clearTimeout(importSuccessTimer);
+    importSuccessTimer = setTimeout(() => {
+    importSuccessToast.hidden = true;
+    importSuccessToast.classList.remove("is-visible");
+    }, 3000);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    backupStatus.textContent = `无法导入该备份: ${message}`;
+  } finally {
+    pendingImportRooms = null;
+    importDialog.close();
+  }
+});
+
 backupFileInput.addEventListener("change", async () => {
-  const file = backupFileInput.files[0];
+  const file = backupFileInput.files?.[0];
   if (!file) return;
+
+  backupStatus.textContent = "";
 
   try {
     const backup = JSON.parse(await file.text());
@@ -984,28 +1090,21 @@ backupFileInput.addEventListener("change", async () => {
         room &&
         room.number != null &&
         typeof room.type === "string" &&
-        ["可用", "使用中", "待打扫"].includes(room.status)
+        ["可用", "使用中", "待打扫", "不可用"].includes(room.status)
       )
     ) {
       throw new Error("该文件没有有效的房间数据");
     }
 
-    if (!confirm("导入数据将覆盖当前房间列表，是否继续？")) {
-      return;
-    }
-
-    rooms = importedRooms;
-    selectedRoomNumber = null;
-    saveRooms();
-    render();
-    alert("房间数据成功导入");
+    pendingImportRooms = importedRooms;
+    importDialog.showModal();
   } catch (error) {
-    alert(`无法导入该备份: ${error.message}`);
+    const message = error instanceof Error ? error.message : String(error);
+    backupStatus.textContent = `无法导入该备份: ${message}`;
   } finally {
     backupFileInput.value = "";
   }
 });
-
    document.addEventListener("DOMContentLoaded", () => {
    const heading = document.getElementById("hotel-name");
    const hotelName = localStorage.getItem("hotelName");
