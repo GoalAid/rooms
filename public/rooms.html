@@ -989,13 +989,42 @@ deleteRoomButton.addEventListener("click", () => {
 
     render();
 
-    if ("serviceWorker" in navigator) {
- 
-window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("Service worker registration failed:", error));
+     if ("serviceWorker" in navigator) {
+  const offlineStatus = document.getElementById("offline-status");
+
+  window.addEventListener("load", async () => {
+    try {
+      await navigator.serviceWorker.register("./service-worker.js");
+      await navigator.serviceWorker.ready;
+
+      const cache = await caches.open("hotel-app-cn");
+      const requiredFiles = [
+        "/rooms.html",
+        "/icon-192.png",
+        "/icon-512.png"
+      ];
+
+      const cachedFiles = await Promise.all(
+        requiredFiles.map(path =>
+          cache.match(new URL(path, location.origin))
+        )
+      );
+
+      if (cachedFiles.some(response => !response)) {
+        throw new Error("Required files are missing from the offline cache.");
+      }
+
+      offlineStatus.textContent = "Ready for offline use.";
+    } catch (error) {
+      console.error("Offline setup failed:", error);
+      offlineStatus.textContent =
+        "Offline setup failed. Stay online and reload this page.";
+    }
   });
-	  }
+} else {
+  document.getElementById("offline-status").textContent =
+    "Offline use is not supported by this browser.";
+}
 
 document.getElementById("exportBackupButton").addEventListener("click", () => {
     const backup = {
