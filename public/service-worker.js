@@ -1,4 +1,4 @@
-const CACHE_NAME = "hotel-app-cn";
+const CACHE_NAME = "hotel-app-cn1";
 const APP_FILES = [
   "/rooms.html",  
   "/icon-192.png",
