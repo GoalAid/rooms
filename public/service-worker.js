@@ -1,4 +1,4 @@
-const CACHE_NAME = "hotel-app-cn2";
+const CACHE_NAME = "hotel-app-cn3";
 const APP_FILES = [
   "/rooms.html",  
   "/icon-192.png",
@@ -33,7 +33,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
+    const cache = await caches.open(CACHE_NAME);
 
     try {
       const response = await fetch(request);
