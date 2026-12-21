@@ -479,24 +479,18 @@ gap: 16px;
 
 <body>	
 	<p id="offline-status" role="status" aria-live="polite">离线访问准备中…</p>
-
-	<script>
-  window.addEventListener("error", event => {
-    const status = document.getElementById("offline-status");
-    if (status) {
-      status.textContent =
-        `App startup error: ${event.message} (line ${event.lineno})`;
-    }
-    console.error("App startup error:", event.message, event.filename, event.lineno);
-  });
-
-  window.addEventListener("unhandledrejection", event => {
-    const status = document.getElementById("offline-status");
-    const message = String(event.reason?.message || event.reason);
-    if (status) status.textContent = `App startup error: ${message}`;
-    console.error("Unhandled app error:", event.reason);
-  });
-	</script>
+	<p id="storage-diagnostic"></p>
+<script>
+  try {
+    const saved = localStorage.getItem("hotelRooms");
+    const count = saved === null ? "missing" : JSON.parse(saved).length;
+    document.getElementById("storage-diagnostic").textContent =
+      `Origin: ${location.origin} | hotelRooms: ${count}`;
+  } catch (error) {
+    document.getElementById("storage-diagnostic").textContent =
+      `Storage check failed: ${error.message}`;
+  }
+</script>
 <header>
     <h1 id="hotel-name">加载旅馆名称…</h1>
     <p>客房管理</p>
@@ -1033,7 +1027,7 @@ deleteRoomButton.addEventListener("click", () => {
         throw new Error("离线缓存没有所需的文件");
       }
 
-      offlineStatus.textContent = "可以离线使用";
+      offlineStatus.textContent = "可以离线使用了";
     } catch (error) {
       console.error("Offline setup failed:", error);
       offlineStatus.textContent =
