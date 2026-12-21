@@ -1011,19 +1011,19 @@ deleteRoomButton.addEventListener("click", () => {
       );
 
       if (cachedFiles.some(response => !response)) {
-        throw new Error("Required files are missing from the offline cache.");
+        throw new Error("离线缓存没有所需的文件");
       }
 
-      offlineStatus.textContent = "Ready for offline use.";
+      offlineStatus.textContent = "可以离线使用";
     } catch (error) {
       console.error("Offline setup failed:", error);
       offlineStatus.textContent =
-        "Offline setup failed. Stay online and reload this page.";
+        "离线设置失败，请联网重新加载页面";
     }
   });
 } else {
   document.getElementById("offline-status").textContent =
-    "Offline use is not supported by this browser.";
+    "该浏览器不支持离线操作";
 }
 
 document.getElementById("exportBackupButton").addEventListener("click", () => {
