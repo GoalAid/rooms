@@ -997,7 +997,7 @@ deleteRoomButton.addEventListener("click", () => {
       await navigator.serviceWorker.register("./service-worker.js");
       await navigator.serviceWorker.ready;
 
-      const cache = await caches.open("hotel-app-cn");
+      const cache = await caches.open("hotel-app-cn1");
       const requiredFiles = [
         "/rooms.html",
         "/icon-192.png",
