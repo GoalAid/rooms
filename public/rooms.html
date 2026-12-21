@@ -478,19 +478,6 @@ gap: 16px;
 </head>
 
 <body>	
-	<p id="offline-status" role="status" aria-live="polite">离线访问准备中…</p>
-	<p id="storage-diagnostic"></p>
-<script>
-  try {
-    const saved = localStorage.getItem("hotelRooms");
-    const count = saved === null ? "missing" : JSON.parse(saved).length;
-    document.getElementById("storage-diagnostic").textContent =
-      `Origin: ${location.origin} | hotelRooms: ${count}`;
-  } catch (error) {
-    document.getElementById("storage-diagnostic").textContent =
-      `Storage check failed: ${error.message}`;
-  }
-</script>
 <header>
     <h1 id="hotel-name">加载旅馆名称…</h1>
     <p>客房管理</p>
