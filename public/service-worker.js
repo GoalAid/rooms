@@ -25,17 +25,33 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).catch(() => {
-        if (event.request.mode === "navigate") {
-          return caches.match("/rooms.html");
-        }
-        return Response.error();
-      });
-    })
-  );
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+
+    try {
+      const response = await fetch(request);
+
+      if (response.ok && response.type === "basic") {
+        await cache.put(request, response.clone());
+      }
+
+      return response;
+    } catch {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+
+      if (request.mode === "navigate") {
+        return (await cache.match("/rooms.html")) || Response.error();
+      }
+
+      return Response.error();
+    }
+  })());
 });
