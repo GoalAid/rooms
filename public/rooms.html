@@ -447,34 +447,81 @@ gap: 16px;
 }
   </style>
 <script>
-    (async() => {
-      const expiry = localStorage.getItem("expiry");
-      const expiryTime = expiry ? Date.parse(expiry) : NaN;     
+  function showExpiredScreen() {
+    document.documentElement.style.visibility = "visible";
+    document.body.innerHTML = `
+      <main style="
+        box-sizing: border-box;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f5f7ff;
+        color: #20233a;
+        font: 16px/1.6 system-ui, sans-serif;
+        text-align: center;
+      ">
+        <section style="
+          box-sizing: border-box;
+          width: min(100%, 460px);
+          padding: 36px 28px;
+          border: 1px solid #e8eaf3;
+          border-radius: 22px;
+          background: white;
+          box-shadow: 0 20px 60px #28305a1f;
+        ">
+          <div aria-hidden="true" style="font-size: 40px">⌛</div>
+          <h1 style="margin: 12px 0">您的订阅已过期</h1>
+          <p style="color: #62677d">请更新订阅或登录继续操作</p>
+          <button id="close-expired" type="button" style="
+            margin-top: 12px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 10px;
+            background: #4b55d9;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+          ">关闭</button>
+          <p id="close-help" hidden style="color: #62677d">            
+        您的浏览器无法自动关闭该应用，请通过浏览器标签页或设备控制器关闭当前应用程序。</p>
+        </section>
+      </main>
+    `;
 
-      if (!Number.isFinite(expiryTime) || Date.now() >= expiryTime) {
-        if (!navigator.onLine) {
-          alert("请联网重试");
-          window.close(); // May not work for an installed PWA.
-          return;
-        }
+    document.getElementById("close-expired").addEventListener("click", () => {
+      window.close();
+      document.getElementById("close-help").hidden = false;
+    });
+  }
 
-        const goToLogin = confirm(
-          "您的订阅已过期，请登录继续操作"
-        );
+  document.addEventListener("DOMContentLoaded", () => {
+    const expiry = localStorage.getItem("expiry");
+    const expiryTime = expiry ? Date.parse(expiry) : NaN;
+    const expired = !Number.isFinite(expiryTime) || Date.now() >= expiryTime;
 
-        if (goToLogin) {
-          window.location.replace("login.html");
-        } else {
-          window.close(); // Browsers often prevent scripts closing app windows.
-        }
-
-        return;
-      }
-
-      // Entitlement is valid; allow the page to render.
+    if (!expired) {
       document.documentElement.style.visibility = "visible";
-    })();
-  </script>
+      return;
+    }
+
+    if (!navigator.onLine) {
+      alert("请联网核对订阅");
+      showExpiredScreen();
+      return; // Stay on this page; don't try to navigate while offline.
+    }
+
+    const goToLogin = confirm(
+      "您的订阅已过期，请登录继续操作"
+    );
+
+    if (goToLogin) {
+      window.location.replace("login.html");
+    } else {
+      window.location.replace("subscription-expired.html");
+    }
+  });
+</script>
 </head>
 
 <body>	
